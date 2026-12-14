@@ -134,7 +134,10 @@ static __attribute__((noinline, unused)) int bpfima_submit_measurement(struct me
         return -1;
 
     request = &scratch->measurement;
-    __builtin_memset(request, 0, sizeof(*request));
+    // Pass scratch->measurement directly so Clang sees its 8-byte alignment.
+    // Through request, it sees a 4-byte alignment and emits an external memset call
+    // that libbpf cannot resolve.
+    __builtin_memset(&scratch->measurement, 0, sizeof(scratch->measurement));
     ret = bpf_probe_read_kernel_str(request->event_name, sizeof(request->event_name),
                                     ctx->event_name);
     if (ret <= 1 || ret >= sizeof(request->event_name))
