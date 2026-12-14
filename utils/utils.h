@@ -44,10 +44,13 @@ typedef unsigned char u8;
 /* Use a larger buffer and keep layout simple (no trailing metadata) so the
  * verifier can reason about map value bounds when we write fixed-size slots.
  */
+/* Provide 8-byte alignment for the BPF measurement request to prevent Clang
+ * from emitting external memset calls.
+ */
 struct scratch_t {
     char buf[DEPS_BUF_SIZE];
     char digest_hex[68];
-    struct bpfima_measurement_request measurement;
+    struct bpfima_measurement_request measurement __attribute__((aligned(8)));
     struct bpfima_policy_context policy_context;
     struct bpfima_policy_result policy_result;
 };
