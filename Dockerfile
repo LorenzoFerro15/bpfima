@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} \
     go build -a -ldflags="-w -s" -o manager ./cmd/main.go
 
-FROM fedora:43
+FROM fedora:45
 
 RUN --mount=type=cache,target=/var/cache/dnf \
     dnf -y install libbpf-devel elfutils-libelf-devel zlib-devel clang \
