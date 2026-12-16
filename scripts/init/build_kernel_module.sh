@@ -25,13 +25,9 @@ KERNEL_VER=$(uname -r)
 
 # Verify whether headers are already present (check if the symbolic link is present)
 # If missing, install the headers using nsenter
-if [ ! -d "/host/lib/modules/$KERNEL_VER/build/include" ]; then
-    if ! nsenter --target 1 --mount -- sh -s < /opt/bpfima/scripts/init/install_kernel_devel.sh; then
-        echo "Error: something went wrong during the headers installations"
-        exit 1
-    fi
-else
-    echo "Headers already present"
+if ! nsenter --target 1 --mount -- sh -s < /opt/bpfima/scripts/init/install_kernel_devel.sh; then
+    echo "Error: something went wrong during the headers installations"
+    exit 1
 fi
 
 # Store the directory where the headers are (depending on the distro)
@@ -45,14 +41,10 @@ else
     exit 1
 fi
 
-# If missing, install the debug info and create the necessary symlink
-if [ ! -f "/host/usr/lib/debug/boot/vmlinux-$KERNEL_VER" ] || [ -f "/host/usr/lib/debug/lib/modules/$KERNEL_VER/vmlinux" ]; then
-    if ! nsenter --target 1 --mount -- sh -s < /opt/bpfima/scripts/init/install_debug_info.sh; then
-        echo "Error: something went wrong during the debug info installations"
-        exit 1
-    fi
-else
-    echo "Debug info already present"
+# Try to install the debug info and create the necessary symlink
+if ! nsenter --target 1 --mount -- sh -s < /opt/bpfima/scripts/init/install_debug_info.sh; then
+    echo "Error: something went wrong during the debug info installations"
+    exit 1
 fi
 
 ln -sf $(find /host/usr/lib/debug -name vmlinux -type f | head -1) $KERNEL_SRC/vmlinux
