@@ -4,6 +4,14 @@ set -e
 
 # Discover kernel version and node distribution
 KERNEL=$(uname -r)
+
+# Check if the debug info are already installed
+# Done here to avoid problems with symlinks
+if [ ! -f "/usr/lib/debug/boot/vmlinux-$KERNEL_VER" ] || [ -f "/usr/lib/debug/lib/modules/$KERNEL_VER/vmlinux" ]; then
+    echo "Debug info already present"
+    exit 0
+fi
+
 ARCH=$(uname -m)
 TEMP=${KERNEL%.*}
 VERSION=${TEMP%%-*}

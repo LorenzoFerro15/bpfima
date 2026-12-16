@@ -4,6 +4,14 @@ set -e
 
 # Discover kernel version and node distribution
 KERNEL=$(uname -r)
+
+# Check if the headers are already installed
+# Done here to avoid problems with symlinks
+if [ -d "/lib/modules/$KERNEL/build/include" ]; then
+    echo "Headers already present"
+    exit 0
+fi
+
 ARCH=$(uname -m)
 TEMP=${KERNEL%.*}
 VERSION=${TEMP%%-*}
@@ -34,20 +42,3 @@ case "$NODE_DISTRO" in
         exit 1
         ;;
 esac
-
-
-# Create the symbolic link to /lib/modules/$KERNEL if not present
-# It's used during the modules make to find the headers
-# if [ ! -L "/lib/modules/$KERNEL/build" ]; then
-#    mkdir -p /lib/modules/$KERNEL
-#    cd /lib/modules/$KERNEL
-#    if [ -d "/usr/src/kernels/$KERNEL" ]; then
-#        DIR="../../../usr/src/kernels/$KERNEL"
-#    elif [ -d "/usr/src/linux-headers-$KERNEL" ]; then
-#        DIR="../../../usr/src/linux-headers-$KERNEL"
-#    else
-#        echo "Error: Headers not found $KERNEL"
-#        exit 1
-#    fi
-#    ln -sf "$DIR" "build"
-#fi
